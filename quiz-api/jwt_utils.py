@@ -12,7 +12,7 @@ class JwtError(Exception):
         super().__init__(self.message)
 
 
-secret = "Groupe 16"
+secret = "DivasReferences"
 expiration_in_seconds = 3600
 
 
