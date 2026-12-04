@@ -3,6 +3,7 @@ from flask import Flask, request, jsonify
 import hashlib
 import sqlite3
 from jwt_utils import build_token, decode_token
+from question import Question
 
 app = Flask(__name__)
 CORS(app)
@@ -32,34 +33,16 @@ def postLogin():
 
 @app.route('/questions', methods=['POST'])
 def postQuestion():            
-      auth = request.headers.get('Authorization', '')
-      token = auth.replace('Bearer ', '')
-      print(token)
-      try:
-            decode_token(token)
-      except Exception:
-            return 'Unauthorized',401
+      return Question.addQuestion(request,connection,cursor)
+
+@app.route('/questions/all', methods=['DELETE'])
+def deleteQuestions():
+      return Question.deleteAllQuestions(request, connection, cursor)
+
+@app.route('/questions?position={position}', methods=['GET'])
+def getQuestionById():
       
-      result = request.get_json()
-      position = result.get("position")
-      titre = result.get("title")
-      texte = result.get("text")
-      image = result.get("image")
 
-      possibleAnswers = result.get('possibleAnswers',[])
-      try:
-            cursor.execute("INSERT INTO Question (position, title, text, image) VALUES (?, ?, ?, ?)", (position,titre,texte,image))
-
-            question_id = cursor.lastrowid
-            for answer in possibleAnswers:
-                  cursor.execute("INSERT INTO Answer (text, isCorrect, question_id) VALUES (?,?,?)", (answer.get('text'), answer.get('isCorrect'), question_id))
-
-            connection.commit()
-      except sqlite3.Error as e:
-            connection.rollback()
-            return jsonify({"error": str(e)}), 200
-      
-      return jsonify({"id": question_id}), 201
 
 if __name__ == "__main__":
     app.run(debug=True)
